@@ -1,0 +1,29 @@
+# STM32CubeIDE / Eclipse
+firmware/**/Debug/
+firmware/**/Release/
+*.launch
+.metadata/
+.settings/
+
+# Build artefacts
+*.o
+*.d
+*.elf
+*.map
+*.list
+
+# SolidWorks temp / lock files
+~$*
+*.SLDBAK
+*.swbak
+
+# KiCad backups
+*-backups/
+*.kicad_prl
+fp-info-cache
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
