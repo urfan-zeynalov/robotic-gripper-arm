@@ -56,18 +56,22 @@ robotic-gripper-arm/
 
 ## Roadmap
 
-- [x] Pick the architecture (stepper base + servos, gripper, tool changer)
-- [x] Order and receive the motors
-- [ ] Full CAD assembly in SolidWorks (base, links, gearboxes, tool changer)
-- [ ] Torque budget per joint for the 1 kg / 60 cm target
-- [ ] Print and assemble the base and first joints
-- [ ] STM32 firmware: stepper control (A4988), servo PWM, serial command interface
-- [ ] Inverse kinematics
-- [ ] Magnetic tool changer + automatic tool swapping
-- [ ] Pen tool, then the fine-writing tool (handwriting)
-- [ ] Position feedback and closed-loop control
-- [ ] Trial-and-error learning from the laptop
-- [ ] Write up the research paper
+✅ Done · 🔄 In progress · ⬜ To do
+
+| Status | Step |
+|:---:|---|
+| ✅ | Pick the architecture (stepper base + servos, gripper, tool changer) |
+| ✅ | Order and receive the motors |
+| 🔄 | Full CAD assembly in SolidWorks (base, links, gearboxes, tool changer) |
+| ⬜ | Torque budget per joint for the 1 kg / 60 cm target |
+| ⬜ | Print and assemble the base and first joints |
+| ⬜ | STM32 firmware: stepper control (A4988), servo PWM, serial command interface |
+| ⬜ | Inverse kinematics |
+| ⬜ | Magnetic tool changer + automatic tool swapping |
+| ⬜ | Pen tool, then the fine-writing tool (handwriting) |
+| ⬜ | Position feedback and closed-loop control |
+| ⬜ | Trial-and-error learning from the laptop |
+| ⬜ | Write up the research paper |
 
 ## Build log
 
