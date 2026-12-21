@@ -2,7 +2,7 @@
 
 ## 2026-12-21
 - Added the first STL files: cradle plate and the 30:1 cycloidal gearbox (design by Lev Hovhera, CC BY 4.0).
-- SolidWorks parts in progress: base plate, shoulder drum, upper arm A and B, forearm A.
+- Added the SolidWorks parts, still in progress: base plate, shoulder drum, upper arm A and B, forearm A, cradle plate.
 - Updated the README, BOM and design decisions to the current design.
 
 ## 2026-12-19

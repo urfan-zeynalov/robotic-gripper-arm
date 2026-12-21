@@ -8,12 +8,12 @@
 
 | Part | CAD | STL |
 |---|:---:|:---:|
-| Base plate | 🔄 | ⬜ |
-| Cradle plate (27 × 75 × 52 mm) | 🔄 | ✅ [`cradle-plate.stl`](stl/cradle-plate.stl) |
-| Shoulder drum | 🔄 | ⬜ |
-| Upper arm, half A | 🔄 | ⬜ |
-| Upper arm, half B | 🔄 | ⬜ |
-| Forearm, half A | 🔄 | ⬜ |
+| Base plate | 🔄 [`base-plate.SLDPRT`](parts/base-plate.SLDPRT) | ⬜ |
+| Cradle plate (27 × 75 × 52 mm) | 🔄 [`cradle-plate.SLDPRT`](parts/cradle-plate.SLDPRT) | ✅ [`cradle-plate.stl`](stl/cradle-plate.stl) |
+| Shoulder drum | 🔄 [`shoulder-drum.SLDPRT`](parts/shoulder-drum.SLDPRT) | ⬜ |
+| Upper arm, half A | 🔄 [`upper-arm-a.SLDPRT`](parts/upper-arm-a.SLDPRT) | ⬜ |
+| Upper arm, half B | 🔄 [`upper-arm-b.SLDPRT`](parts/upper-arm-b.SLDPRT) | ⬜ |
+| Forearm, half A | 🔄 [`forearm-a.SLDPRT`](parts/forearm-a.SLDPRT) | ⬜ |
 | Forearm, half B | ⬜ | ⬜ |
 | 30:1 cycloidal gearbox | Third-party | ✅ [`cycloidal-gearbox-30-to-1/`](stl/cycloidal-gearbox-30-to-1/) |
 
