@@ -1,8 +1,8 @@
 # Robotic Gripper Arm
 
-A 6-axis desktop robotic arm with a gripper and a **magnetic automatic tool changer**, built around an STM32. The goal is to carry as much load as possible over a 60 cm reach while staying accurate and free of shake, using cheap hobby actuators and as little 3D-printing filament as possible.
+A 5-axis desktop robotic arm with a gripper and a planned **magnetic automatic tool changer**, built around an STM32. The goal is to carry as much load as possible over a 60 cm reach while staying accurate enough to write by hand, using cheap hobby actuators, printed cycloidal gearboxes and as little filament as possible.
 
-> **Status:** 🛠️ Design phase. CAD in progress in SolidWorks, parts on hand, firmware not started yet.
+> **Status:** 🛠️ Design phase. Links and base in progress in SolidWorks, first STL files added, firmware not started yet.
 
 ---
 
@@ -11,34 +11,46 @@ A 6-axis desktop robotic arm with a gripper and a **magnetic automatic tool chan
 | Target | Value |
 |---|---|
 | Reach | ≥ 60 cm |
-| Payload (with gripper) | ≥ 1 kg |
+| Payload | ≥ 500 g minimum, 1 kg target |
+| Joint speed | ~60°/s |
 | Motion quality | Accurate, no visible shake under load |
 | Base rotation | ±170° (no slip ring, for now) |
 | End tools | Swappable automatically via magnetic tool changer |
 | Look | Unique, not the typical hobby-arm shape; minimal filament |
 
+## Design
+
+| Joint | Actuator | Transmission |
+|---|---|---|
+| Base rotation | 28BYJ-48 (swappable for a NEMA 17 later) | ~3:1 printed gears on a turntable bearing |
+| Shoulder | NEMA 17 | 30:1 cycloidal gearbox |
+| Elbow | NEMA 17, mounted at the shoulder | 30:1 cycloidal gearbox + GT2 belt |
+| Wrist pitch | MG996R servo | Direct |
+| Wrist roll | MG90S servo (180°) | Direct |
+
+- **Links:** 30 cm upper arm and 25 cm forearm, printed in PETG. Each is split mid-link with a bolted sleeve joint to fit the print bed.
+- **Base:** emergency stop button and screen on the front.
+- **Gripper:** opens wide enough for a drink can.
+
 ## Features (planned)
 
-- **Stepper base:** NEMA 17 in the centre of the base for 360°-class rotation, geared for torque.
-- **Servo joints:** a mix of MG996R and MG90S servos, with gear reduction instead of more expensive servos.
-- **Magnetic tool changer:** end tools snap on magnetically, and power/signal go through magnetic charging-style pogo pins.
-- **Tools:**
-  - Gripper (main tool)
-  - Pen tool
-  - Fine-writing tool: a small 5-bar linkage driven by 2× MG90S, so the arm can write notebook-size text in my own handwriting
+- **Handwriting (first goal):** a fine-writing tool, a small 5-bar linkage driven by 2× MG90S, so the arm can write notebook-size text in my own handwriting.
+- **Magnetic tool changer:** end tools snap on magnetically, with power and signal through pogo pins.
+- **Simulation:** a Python model of reach, inverse kinematics and joint torque.
+- **Vision:** webcam object recognition and picking.
 - **Learning:** the long-term aim is for the arm to improve by trial and error, with the learning running on a laptop.
 
 ## Hardware
 
-| Part | Qty | Role |
-|---|---|---|
-| STM32F103C6T6 + ST-Link V2 | 1 | Main controller |
-| NEMA 17 stepper | 4 (1+ used) | Base rotation (and possible heavy joints) |
-| A4988 stepper driver | 1 | Base stepper driver |
-| MG996R servo | 1 working | High-torque joint |
-| MG90S servo | 3 | Wrist / gripper / writing-tool linkage |
-| XL4016 buck converter @ 6 V | 1 | Servo power rail |
-| 12 V 2 A adapter | 1 | Main supply |
+| Part | Role |
+|---|---|
+| STM32F103C8T6 + ST-Link V2 | Main controller |
+| 2× NEMA 17 (17HS4401S) + 2× A4988 | Shoulder and elbow |
+| 28BYJ-48 + ULN2003 | Base rotation |
+| MG996R, MG90S | Wrist |
+| AS5600 encoders, limit switches | Position feedback and homing |
+| XL4016 buck converter @ 6 V | Servo power rail |
+| 12 V 5 A adapter | Main supply |
 
 Full list with notes: [`docs/bom.md`](docs/bom.md)
 
@@ -60,16 +72,18 @@ robotic-gripper-arm/
 
 | Status | Step |
 |:---:|---|
-| ✅ | Pick the architecture (stepper base + servos, gripper, tool changer) |
+| ✅ | Pick the architecture |
 | ✅ | Order and receive the motors |
-| 🔄 | Full CAD assembly in SolidWorks (base, links, gearboxes, tool changer) |
-| ⬜ | Torque budget per joint for the 1 kg / 60 cm target |
-| ⬜ | Print and assemble the base and first joints |
-| ⬜ | STM32 firmware: stepper control (A4988), servo PWM, serial command interface |
-| ⬜ | Inverse kinematics |
+| ✅ | Choose the gearboxes and link lengths |
+| 🔄 | CAD in SolidWorks (base, shoulder, links) |
+| ⬜ | Python simulation: reach, inverse kinematics, joint torque |
+| ⬜ | Print one gearbox and check the fit, then the second |
+| ⬜ | Print and assemble the base and links |
+| ⬜ | Firmware: stepper control, servo PWM, homing, serial commands |
+| ⬜ | Pen tool and handwriting |
 | ⬜ | Magnetic tool changer + automatic tool swapping |
-| ⬜ | Pen tool, then the fine-writing tool (handwriting) |
-| ⬜ | Position feedback and closed-loop control |
+| ⬜ | Closed-loop control with the AS5600 encoders |
+| ⬜ | Webcam object recognition and picking |
 | ⬜ | Trial-and-error learning from the laptop |
 | ⬜ | Write up the research paper |
 
@@ -84,4 +98,4 @@ Progress notes go in [`docs/build-log.md`](docs/build-log.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the files in [`cad/stl/cycloidal-gearbox-30-to-1/`](cad/stl/cycloidal-gearbox-30-to-1/), which are by Lev Hovhera under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
