@@ -98,4 +98,4 @@ Progress notes go in [`docs/build-log.md`](docs/build-log.md).
 
 ## License
 
-[MIT](LICENSE), except the files in [`cad/stl/cycloidal-gearbox-30-to-1/`](cad/stl/cycloidal-gearbox-30-to-1/), which are by Lev Hovhera under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[MIT](LICENSE)
