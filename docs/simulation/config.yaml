@@ -1,0 +1,352 @@
+# =====================================================================
+#  Robot arm configuration: the SINGLE SOURCE OF TRUTH (design of 22 Dec 2026)
+# =====================================================================
+#  Units: lengths mm, masses g, angles deg, torque N*m, current A,
+#  speeds deg/s measured at the JOINT OUTPUT (after all gearing).
+#
+#  Every value is tagged:
+#    [you]       you gave it (design brief of 22 Dec 2026)
+#    [datasheet] taken from the part's datasheet (sources in summary.md)
+#    [ASSUMED]   an estimate. Replace it with a measurement when you can.
+#                Every ASSUMED value is listed at the top of outputs/summary.md.
+#
+#  The previous design is kept in config_previous.yaml.
+#  After editing:   python3 run_all.py          (all simulations + plots)
+#                   python3 gen_c_config.py     (refresh firmware/arm_config.h)
+# =====================================================================
+
+# --------------------------------------------------------------------
+# Geometry
+# --------------------------------------------------------------------
+geometry:
+  shoulder_height: 150      # [ASSUMED] shoulder axis above the table (lazy Susan + base gears + shoulder bracket)
+  shoulder_forward: 0       # [ASSUMED] shoulder axis on the base axis
+  upper_arm: 300            # [you] shoulder axis -> elbow axis
+  forearm: 250              # [you] elbow axis -> wrist pitch axis
+  interface_from_pitch: 45  # [ASSUMED] wrist pitch axis -> tool mounting face (MG996R direct + MG90S roll stack)
+
+# Tools. "tcp" = tool centre point (pen tip, middle of the jaws), from the WRIST PITCH AXIS.
+tools:
+  gripper:
+    tcp_from_pitch: 115     # [ASSUMED] roll servo + jaws long enough for a 66 mm can
+    mass: 70                # [ASSUMED] SG90 (9 g) + printed parallel jaws + pads
+    com_from_pitch: 75      # [ASSUMED]
+    max_opening: 75         # [ASSUMED] drink can is ~66 mm [you]; 75 gives clearance
+    min_opening: 0          # [ASSUMED] closes fully for small parts
+    roll_payload_offset: 10 # [ASSUMED] mm the payload's centre of mass sits off the roll axis
+  pen:
+    tcp_from_pitch: 100     # [ASSUMED]
+    mass: 60                # [ASSUMED] 5-bar linkage + 2x SG90 (9 g each) + sprung pen
+    com_from_pitch: 60      # [ASSUMED]
+    spring_force_full: 1.5  # [ASSUMED] N at full travel (carried over, you OK'd it before)
+    spring_travel: 5        # [ASSUMED] mm
+    write_compression: 2.5  # [ASSUMED] mm the spring is pushed in while writing
+    paper_friction: 0.3     # [ASSUMED] ballpoint on paper
+
+# Pen tool = small 5-bar linkage driven by 2x SG90 [you]. Its sizes are not decided yet.
+pen_five_bar:
+  servo: sg90
+  base_spacing: 20          # [ASSUMED] mm between the two servo shafts
+  proximal: 25              # [ASSUMED] mm, servo horn links
+  distal: 35                # [ASSUMED] mm, links that meet at the pen
+  work_centre: [0, 45]      # [ASSUMED] mm, where the letters are drawn (in front of the servos)
+  link_play: 0.1            # [ASSUMED] mm play in each printed pin joint (3 joints in the chain)
+
+# --------------------------------------------------------------------
+# Links: fully printed PETG, each split mid-link with a sleeve joint [you]
+# Mass is estimated from this cross-section; the result goes into the payload maths.
+# --------------------------------------------------------------------
+links:
+  material: petg
+  density: 1.27             # [datasheet] g/cm^3, PETG
+  outer_height: 40          # [ASSUMED] mm, rectangular box section (bending plane)
+  outer_width: 30           # [ASSUMED] mm
+  wall: 2.4                 # [ASSUMED] mm (6 perimeters at 0.4 mm)
+  infill: 0.20              # [ASSUMED] of the inside volume
+  end_fittings: 45          # [ASSUMED] g per link: bearing seats / pulley bosses at the ends
+  sleeve_overlap: 45        # [you] 4-5 cm
+  sleeve_wall: 2.4          # [ASSUMED] mm wall of the inner (male) half
+  bolts: 4                  # [you] M3, 2 top + 2 bottom, staggered
+  bolt_spacing_axial: 25    # [ASSUMED] mm between the staggered top and bottom bolt rows
+  insert_pullout: 400       # [ASSUMED] N per M3 heat-set insert in PETG (conservative)
+  petg_strength: 30         # [ASSUMED] MPa, printed PETG tensile, along the layers
+  petg_bearing: 25          # [ASSUMED] MPa allowed bearing stress at a bolt hole
+  petg_modulus: 1800        # [ASSUMED] MPa, printed PETG
+
+# --------------------------------------------------------------------
+# Masses that ride on the arm. "auto" = computed from links: above.
+# --------------------------------------------------------------------
+masses:
+  upper_arm_link: auto      # see links:
+  forearm_link: auto        # see links:
+  elbow_joint_gearbox_at_elbow: 260   # [ASSUMED] 30:1 PETG cycloidal + 2x 608 + housing + input pulley at the elbow
+  elbow_joint_gearbox_at_shoulder: 70 # [ASSUMED] just the elbow pulley, shaft and bearings
+  wrist_assembly: 115       # [ASSUMED] MG996R 55 g [datasheet] + MG90S 13 g + brackets/horns
+  wrist_com_from_pitch: 15  # [ASSUMED]
+  changer_plate: 0          # tool changer not fitted yet [you]; a plate adds ~50 g [ASSUMED]
+  payload: 500              # [you] minimum payload
+  payload_target: 1000      # [you] target payload
+  drink_can: 380            # [ASSUMED] full 330-355 ml can, g
+
+# --------------------------------------------------------------------
+# Motors and drivers
+# --------------------------------------------------------------------
+#  Hybrid stepper on an A4988 (torque at speed):
+#    low-speed torque = holding * 0.707 * (I_set / I_rated)   (microstepping: one phase at peak)
+#    current at speed: I = (V - Ke*w) / sqrt(R^2 + (50*w*L)^2), capped at I_set
+#    torque at speed = low-speed torque * I / I_set * dynamic_factor
+#  28BYJ-48 (unipolar, internal gearbox, ULN2003):
+#    torque at its output shaft vs half-step rate, straight line from the
+#    datasheet in-traction point to zero at the idle out-traction frequency.
+steppers:
+  17hs4401s:
+    kind: hybrid
+    holding_torque: 0.40    # [you] ~40 N*cm (datasheet copy: 43 N*cm)
+    rated_current: 1.7      # [you][datasheet]
+    resistance: 1.5         # [datasheet] ohm per phase
+    inductance: 2.8         # [datasheet] mH per phase
+    rotor_inertia: 54       # [datasheet] g*cm^2
+    steps_per_rev: 200      # [datasheet] 1.8 deg
+    rotor_teeth: 50         # [datasheet] (200 steps / 4)
+    mass: 280               # [ASSUMED]
+    dynamic_factor: 0.9     # [ASSUMED] losses at speed (chopper, iron) beyond the simple model
+  28byj48:
+    kind: geared_unipolar
+    internal_ratio: 63.68   # [datasheet] sold as "1:64", real value 63.68
+    steps_per_rev: 2038     # [datasheet] full steps per OUTPUT-shaft rev (32 x 63.68)
+    torque_low_speed: 0.0343   # [datasheet] N*m in-traction torque at 120 Hz, at the output shaft
+    torque_knee_hz: 120     # [datasheet] half-step rate of that point
+    max_rate_hz: 1000       # [datasheet] idle out-traction frequency (no load)
+    max_start_hz: 600       # [datasheet] idle in-traction frequency (start without ramp)
+    friction_torque: 0.09   # [datasheet] 600-1200 gf*cm internal friction (middle value), N*m at output
+    backlash: 1.5           # [ASSUMED] deg at the 28BYJ-48 output shaft (hobby measurements 1-3 deg; measure yours)
+    coil_resistance: 50     # [datasheet] ohm
+    rotor_inertia: 0        # reflected rotor inertia is tiny here, ignored
+    mass: 35                # [ASSUMED]
+
+drivers:
+  a4988:
+    supply_voltage: 12      # [you] 12 V 5 A adapter
+    current_set: 1.5        # [ASSUMED] A peak per phase, set with Vref (needs heatsink + airflow)
+    max_no_cooling: 1.0     # [datasheet] Pololu: ~1 A/phase without heatsink or airflow
+    max_with_cooling: 2.0   # [datasheet]
+  uln2003:
+    supply_voltage: 5       # [you] 28BYJ-48 5 V version
+    drop: 0.9               # [ASSUMED] V across the Darlington
+
+# --------------------------------------------------------------------
+# Joints
+# --------------------------------------------------------------------
+joints:
+  base:
+    motor: 28byj48          # [you] swappable: set to 17hs4401s for the NEMA 17 option (simulated too)
+    driver: uln2003         # [you] (a4988 for the NEMA 17 option)
+    ratio: 3                # [you] ~3:1 printed spur gears
+    efficiency: 0.90        # [ASSUMED] printed spur pair
+    microsteps: 2           # [ASSUMED] half-step drive on the ULN2003 (A4988 option: 16)
+    gear_backlash: 0.3      # [ASSUMED] printed spur gears, deg at the base output
+    backlash: 0.8           # derived: gear_backlash + 28BYJ-48 backlash / ratio (run_all recomputes it)
+    limits: [-170, 170]     # [you] no slip ring
+    friction_torque: 0.03   # [ASSUMED] 6-inch lazy Susan drag, N*m
+    preload_torque: 0.0     # optional constant torque (spring/weight) on the base, N*m
+    turntable_inertia: 0.003  # [ASSUMED] kg*m^2 of the rotating base, bracket, shoulder motor and elbow motor
+  shoulder:
+    motor: 17hs4401s        # [you]
+    driver: a4988           # [you]
+    ratio: 30               # [you] Lev Hovhera printed cycloidal
+    efficiency: 0.75        # [ASSUMED] printed cycloidal
+    max_output_torque: 9.5  # [you] peak measured by the designer in PETG (strength limit)
+    microsteps: 16          # [you]
+    backlash: 0.3           # [ASSUMED] printed cycloidal (same default as before)
+    limits: [0, 180]        # [ASSUMED] 0 = upper arm horizontal forward
+    counterbalance: 0.0     # [you] no spring in this version. Fraction of the arm's own weight torque a spring cancels
+  elbow:
+    motor: 17hs4401s        # [you] mounted at the shoulder
+    driver: a4988           # [you]
+    ratio: 30               # [you]
+    efficiency: 0.75        # [ASSUMED]
+    max_output_torque: 9.5  # [you]
+    gearbox_location: elbow # elbow | shoulder. You drew it at the shoulder; the belt check (summary)
+                            # shows the belt can't carry output torque, so "elbow" is the working option.
+    motor_pulley_teeth: 20  # [ASSUMED] GT2
+    elbow_pulley_teeth: 20  # [ASSUMED] GT2
+    belt_ratio: 1           # = elbow_pulley_teeth / motor_pulley_teeth
+    belt_efficiency: 0.95   # [ASSUMED]
+    belt_width: 6           # [you] GT2 6 mm
+    belt_working_tension: 26   # [datasheet] N, Gates 2MGT 6 mm recommended working tension
+    belt_break: 1030        # [datasheet] N, Gates 2MGT 6 mm minimum ultimate strength
+    belt_short_term_limit: 100 # [ASSUMED] N, ~10% of break: fine for short peaks, shortens belt life
+    belt_coupled_to_shoulder: true  # [ASSUMED] motor fixed to the shoulder bracket (not the upper arm),
+                                    # so moving the shoulder turns the elbow pulley; firmware compensates
+    microsteps: 16          # [you]
+    backlash: 0.3           # [ASSUMED] printed cycloidal
+    limits: [-150, 150]     # [ASSUMED] 0 = forearm in line
+  wrist_pitch:
+    servo: mg996r           # [you] direct drive, 6 V
+    ratio: 1                # [you] no extra gears
+    efficiency: 1.0
+    backlash: 0.5           # [ASSUMED] MG996R internal gear play
+    limits: [-90, 90]       # 0 = tool in line with the forearm
+    servo_center_at: 0
+    preload_torque: 0.0     # optional spring on the wrist, N*m
+    enforce_servo_travel: true
+  wrist_roll:
+    servo: mg90s_180        # [you] NOTE: you also said your MG90S servos are dead (see summary)
+    ratio: 1
+    efficiency: 1.0
+    backlash: 0.0
+    limits: [-90, 90]
+
+servos:
+  mg996r:
+    stall_torque: 1.08      # [datasheet] 11 kgf*cm at 6 V
+    travel: 180             # [ASSUMED] deg for 500..2500 us
+    sec_per_60deg: 0.14     # [datasheet] at 6 V
+    deadband_us: 5          # [datasheet]
+    stall_current: 2.5      # [datasheet] A at 6 V
+    moving_current: 0.9     # [datasheet] A at 6 V
+    idle_current: 0.01      # [ASSUMED]
+    mass: 55                # [datasheet]
+  mg90s_180:
+    stall_torque: 0.216     # [datasheet] 2.2 kgf*cm at 6 V
+    travel: 180
+    sec_per_60deg: 0.08     # [datasheet] at 6 V
+    deadband_us: 5          # [ASSUMED]
+    stall_current: 0.70     # [ASSUMED]
+    moving_current: 0.25    # [ASSUMED]
+    idle_current: 0.01      # [ASSUMED]
+    mass: 13.4              # [datasheet]
+  sg90:
+    stall_torque: 0.177     # [datasheet] 1.8 kgf*cm at 4.8 V (rated voltage; 6 V is above TowerPro's rating)
+    travel: 180
+    sec_per_60deg: 0.10     # [datasheet]
+    deadband_us: 10         # [datasheet]
+    gear_backlash: 1.0      # [ASSUMED] deg, plastic gears
+    stall_current: 0.65     # [ASSUMED]
+    moving_current: 0.20    # [ASSUMED]
+    idle_current: 0.01      # [ASSUMED]
+    mass: 9                 # [datasheet]
+
+gripper:
+  servo: sg90               # [you] only spare working servos: 2x SG90
+  mechanism: rack_pinion    # [ASSUMED] one pinion, two racks, parallel jaws
+  pinion_radius: auto       # auto = sized so 180 deg of servo gives min..max opening
+  pad_friction: 0.5         # [ASSUMED] rubber pad on a painted can
+  grip_duty_fraction: 0.5   # [ASSUMED] fraction of stall torque a servo can hold for minutes without overheating
+
+# --------------------------------------------------------------------
+# Electronics [you] (power budget and pin map are computed in run_all.py)
+# --------------------------------------------------------------------
+electronics:
+  supply_voltage: 12        # [you]
+  supply_current: 5         # [you]
+  buck: xl4016              # [you] you own 3
+  buck_rated_current: 8     # [datasheet] XL4016 module rating
+  buck_continuous: 5        # [ASSUMED] realistic without extra heatsinking
+  buck_efficiency: 0.90     # [ASSUMED]
+  servo_rail: 6.0           # [you]
+  base_motor_rail: 5.0      # [you] 28BYJ-48 5 V version
+  logic_current: 0.12       # [ASSUMED] A at 5 V: Blue Pill ~40 mA + 4x AS5600 (6.5 mA [datasheet]) + TCA9548A + OLED ~20 mA + A4988 logic
+  encoders: 4               # [you] AS5600 behind a TCA9548A
+  encoder_locations: [base, shoulder, elbow, spare]   # [ASSUMED] on the joint outputs
+  encoder_bits: 12          # [datasheet] AS5600
+  encoder_noise: 0.05       # [ASSUMED] deg after averaging
+  estop_contact_rating: 3   # [ASSUMED] A DC per contact on a cheap 19 mm e-stop (check the label)
+
+# --------------------------------------------------------------------
+# Printer [you]
+# --------------------------------------------------------------------
+printer:
+  name: Zortrax M200
+  bed: [200, 200, 180]      # [you] mm x, y, z
+
+# Part sizes for the bed check (all [ASSUMED] until the CAD exists).
+parts:
+  upper_arm_half_long:  {size: [195, 40, 30], note: "150 mm + 45 mm sleeve"}
+  upper_arm_half_short: {size: [150, 40, 30]}
+  forearm_half_long:    {size: [170, 40, 30], note: "125 mm + 45 mm sleeve"}
+  forearm_half_short:   {size: [125, 40, 30]}
+  cycloidal_housing:    {size: [90, 90, 45], note: "x2"}
+  base_gear_45T_m1.5:   {size: [71, 71, 10], note: "3:1 with a 15T pinion"}
+  base_housing:         {size: [180, 180, 70], note: "covers the 152 mm lazy Susan"}
+  base_top_plate:       {size: [170, 170, 6]}
+  shoulder_bracket:     {size: [120, 80, 110]}
+  gripper_jaws:         {size: [130, 60, 25]}
+  pen_five_bar:         {size: [80, 60, 30]}
+  elbow_pulley_20T:     {size: [16, 16, 10]}
+
+# --------------------------------------------------------------------
+# Motion
+# --------------------------------------------------------------------
+motion:
+  speed_empty: 60           # [you] deg/s at each joint output
+  speed_loaded: 40          # [you]
+  acceleration: 180         # [ASSUMED] deg/s^2 (carried over, you OK'd it before)
+  base_speed_max: 10        # [ASSUMED] deg/s, set from this run: the 28BYJ-48 base keeps 1.5x with 500 g at 45 cm
+  base_accel_max: 4         # [ASSUMED] deg/s^2, set from this run (same case). Raise both for a NEMA 17 base
+  safety_factor: 1.5        # [you] flag anything under 1.5x
+  linear_speed: 20          # [ASSUMED] mm/s for straight-line moves (writing, docking)
+  safe_height: 120          # [ASSUMED] TCP height for travel moves
+
+# --------------------------------------------------------------------
+# Handwriting
+# --------------------------------------------------------------------
+handwriting:
+  text: "HELLO"
+  letter_height: 7          # [you] notebook size
+  compare_heights: [10, 30] # [you, earlier]
+  target_error: 0.5         # [you, earlier] mm
+  centre: [300, 0]          # [you, earlier] 30 cm in front of the base
+  pen_lift: 5               # [ASSUMED] mm
+  max_pen_tilt: 30          # [ASSUMED]
+  backlash_sweep: [0, 2]    # [you, earlier] deg
+  microstep_error: 0.05     # [ASSUMED] fraction of a full step
+
+# --------------------------------------------------------------------
+# Homing: 3 limit switches (base, shoulder, elbow) [you]
+# --------------------------------------------------------------------
+homing:
+  switch_repeatability: 0.1 # [ASSUMED] mm at the lever
+  switch_radius: 30         # [ASSUMED] mm from the joint axis
+  order: [shoulder, elbow, base]
+  switch_at:                # [ASSUMED]
+    base: -170
+    shoulder: 175
+    elbow: -145
+  direction:
+    base: -1
+    shoulder: 1
+    elbow: -1
+  ready: [250, 0, 120]      # [ASSUMED]
+
+# --------------------------------------------------------------------
+# Tool changer: planned for later [you]. Kept from the last run so the
+# docking sim still runs; numbers unchanged except the rack height.
+# --------------------------------------------------------------------
+tool_changer:
+  magnet_count: 3           # [you, earlier] 10x3 mm N52
+  magnet_total_pull: 15     # [you, earlier] N
+  plate_radius: 20          # [ASSUMED]
+  pogo_pins: 4              # [ASSUMED]
+  pogo_force_each: 0.5      # [ASSUMED]
+  pogo_tolerance: 1.5       # [you, earlier] mm
+  cone_capture: 4           # [ASSUMED]
+
+rack:
+  base_angle: 135           # [ASSUMED]
+  radius: 200               # [ASSUMED]
+  height: 70                # [ASSUMED] raised from 50 to 70 mm after the last run
+  slot_spacing: 60          # [ASSUMED]
+  slots: [gripper, pen]
+  insert_travel: 40         # [ASSUMED]
+  release_lift: 15          # [ASSUMED]
+  start_tool: gripper
+
+# --------------------------------------------------------------------
+# Controller
+# --------------------------------------------------------------------
+controller:
+  name: STM32F103C8T6 Blue Pill   # [you]; first tests on an Arduino Uno R3
+  clock_mhz: 72
+  has_fpu: false
+  servo_pwm_us: [500, 2500] # pulse width for the full servo travel
