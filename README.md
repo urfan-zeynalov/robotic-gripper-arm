@@ -1,8 +1,8 @@
 # Robotic Gripper Arm
 
-A 5-axis desktop robotic arm with a gripper and a planned **magnetic automatic tool changer**, built around an STM32. The goal is to carry as much load as possible over a 60 cm reach while staying accurate enough to write by hand, using cheap hobby actuators, printed cycloidal gearboxes and as little filament as possible.
+A 5-DOF desktop robotic arm with a gripper, built around an STM32, with a magnetic automatic tool changer planned as a later stage. The goal is to carry as much load as possible over a 60 cm reach while staying accurate enough to write by hand, using cheap hobby actuators, printed cycloidal gearboxes and as little filament as possible.
 
-> **Status:** 🛠️ Design phase. Links and base in progress in SolidWorks, first STL files added, firmware not started yet.
+> **Status:** 🛠️ Design phase. Simulation done ([results](docs/simulation/)), links and base in progress in SolidWorks, first STL files added, firmware not started yet.
 
 ---
 
@@ -15,7 +15,7 @@ A 5-axis desktop robotic arm with a gripper and a planned **magnetic automatic t
 | Joint speed | ~60°/s |
 | Motion quality | Accurate, no visible shake under load |
 | Base rotation | ±170° (no slip ring, for now) |
-| End tools | Swappable automatically via magnetic tool changer |
+| End tools | Swappable automatically via a magnetic tool changer (later stage) |
 | Look | Unique, not the typical hobby-arm shape; minimal filament |
 
 ## Design
@@ -24,7 +24,7 @@ A 5-axis desktop robotic arm with a gripper and a planned **magnetic automatic t
 |---|---|---|
 | Base rotation | 28BYJ-48 (swappable for a NEMA 17 later) | ~3:1 printed gears on a turntable bearing |
 | Shoulder | NEMA 17 | 30:1 cycloidal gearbox |
-| Elbow | NEMA 17, mounted at the shoulder | 30:1 cycloidal gearbox + GT2 belt |
+| Elbow | NEMA 17, mounted at the shoulder | GT2 belt to a 30:1 cycloidal gearbox at the elbow |
 | Wrist pitch | MG996R servo | Direct |
 | Wrist roll | MG90S servo (180°) | Direct |
 
@@ -34,11 +34,21 @@ A 5-axis desktop robotic arm with a gripper and a planned **magnetic automatic t
 
 ## Features (planned)
 
-- **Handwriting (first goal):** a fine-writing tool, a small 5-bar linkage driven by 2× MG90S, so the arm can write notebook-size text in my own handwriting.
-- **Magnetic tool changer:** end tools snap on magnetically, with power and signal through pogo pins.
-- **Simulation:** a Python model of reach, inverse kinematics and joint torque.
+- **Handwriting (first goal):** a fine-writing tool, a small 5-bar linkage driven by 2× SG90, so the arm can write notebook-size text in my own handwriting.
+- **Magnetic tool changer (later stage):** end tools snap on magnetically, with power and signal through pogo pins.
+- **Simulation:** a Python model of reach, joint torque, payload, handwriting accuracy and belt tension ([results](docs/simulation/)).
 - **Vision:** webcam object recognition and picking.
 - **Learning:** the long-term aim is for the arm to improve by trial and error, with the learning running on a laptop.
+
+## Simulation results
+
+The current design (30:1 cycloidals) was simulated before printing anything. Full results, plots and every assumption are in [`docs/simulation/`](docs/simulation/).
+
+- Reach: 66.5 cm with the gripper (target 60 cm).
+- Elbow, wrist pitch and wrist roll pass every case with at least a 1.5× torque margin.
+- The shoulder is the weakest joint: 0.39 kg at 30 cm while moving at 40°/s. A counterbalance spring is the biggest single improvement (0.85 kg).
+- The 28BYJ-48 base is too slow under load (about 11°/s with 500 g) and its play causes about 3 mm of error on 7 mm letters. Options: the spare NEMA 17, or closing the loop on its AS5600 encoder.
+- The elbow gearbox sits at the elbow: at the shoulder, the GT2 belt would carry 293 N (rated 26 N).
 
 ## Hardware
 
@@ -76,7 +86,7 @@ robotic-gripper-arm/
 | ✅ | Order and receive the motors |
 | ✅ | Choose the gearboxes and link lengths |
 | 🔄 | CAD in SolidWorks (base, shoulder, links) |
-| ⬜ | Python simulation: reach, inverse kinematics, joint torque |
+| ✅ | Python simulation: reach, joint torque, payload, handwriting ([results](docs/simulation/)) |
 | ⬜ | Print one gearbox and check the fit, then the second |
 | ⬜ | Print and assemble the base and links |
 | ⬜ | Firmware: stepper control, servo PWM, homing, serial commands |
