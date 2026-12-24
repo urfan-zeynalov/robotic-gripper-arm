@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 - Added SolidWorks parts, still in progress: elbow drum, forearm B, wrist bracket and wrist back plate.
+- Updated the design decisions to match the simulation and current design (elbow gearbox at the elbow, SG90 pen tool, gripper servo undecided).
 - Ordered 2× TMC2209 drivers, 6× MG90S (180°) and 4× 40 mm 12 V fans.
 
 ## 2026-12-21
