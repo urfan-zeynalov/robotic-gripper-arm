@@ -85,7 +85,7 @@ robotic-gripper-arm/
 | ✅ | Pick the architecture |
 | ✅ | Order and receive the motors |
 | ✅ | Choose the gearboxes and link lengths |
-| 🔄 | CAD in SolidWorks (base, shoulder, links) |
+| 🔄 | CAD in SolidWorks (base, shoulder, elbow, links, wrist) |
 | ✅ | Python simulation: reach, joint torque, payload, handwriting ([results](docs/simulation/)) |
 | ⬜ | Print one gearbox and check the fit, then the second |
 | ⬜ | Print and assemble the base and links |

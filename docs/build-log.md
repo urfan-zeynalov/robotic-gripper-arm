@@ -1,5 +1,9 @@
 # Build Log
 
+## 2026-12-24
+- Added SolidWorks parts, still in progress: elbow drum, forearm B, wrist bracket and wrist back plate.
+- Ordered 2× TMC2209 drivers, 6× MG90S (180°) and 4× 40 mm 12 V fans.
+
 ## 2026-12-21
 - Added the first STL files: cradle plate and the 30:1 cycloidal gearbox (design by Lev Hovhera, CC BY 4.0).
 - Added the SolidWorks parts, still in progress: base plate, shoulder drum, upper arm A and B, forearm A, cradle plate.

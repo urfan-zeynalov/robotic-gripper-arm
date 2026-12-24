@@ -9,7 +9,8 @@
 | MG996R servo | 1 | Wrist pitch | A second one died |
 | MG90S servo, 180° | 1 | Wrist roll | |
 | Gripper servo | — | Gripper | To be confirmed |
-| SG90 servo | 2 | Spare | |
+| SG90 servo | 2 | Pen tool (5-bar linkage) | |
+| MG90S servo, 180° | 6 | Ordered, not yet arrived | Gripper and spares |
 
 ## Electronics
 
@@ -20,6 +21,8 @@
 | Arduino Uno R3 | 1 | First motion tests, before moving to the STM32 |
 | ST-Link V2 | 2 | Programmer / debugger |
 | A4988 stepper driver | 2 | Shoulder and elbow |
+| TMC2209 stepper driver | 2 | Ordered, not yet arrived | Quieter, UART; possible A4988 upgrade |
+| 4010 fan, 12 V | 4 | Ordered, not yet arrived | Driver cooling |
 | PCA9685 servo driver | 1 | Optional |
 | XL4016 buck converter | 3 | One set to 6 V for the servo rail |
 | 12 V 5 A adapter | 1 | Main supply |
