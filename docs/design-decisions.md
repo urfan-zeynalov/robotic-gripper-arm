@@ -24,4 +24,5 @@ A running log of why things are the way they are.
 | Counterbalance spring | Not in this version | Simulation shows it is the biggest single payload gain (shoulder 0.39 → 0.85 kg moving at 30 cm), so it is first in line for the next version |
 | Controller | STM32F103C8T6 Blue Pill; first motion tests on an Arduino Uno | Get the arm moving first, then move to the STM32 |
 | Position feedback | 4× AS5600 magnetic encoders through a TCA9548A I2C mux | The AS5600s share one I2C address |
+| Driver cooling | 40 mm 12 V fans (4010) inside the base | The stepper drivers sit in the closed base and need airflow to run near their current limit |
 | Safety | Emergency stop and SSD1306 OLED screen on the front of the base | Easy to reach |

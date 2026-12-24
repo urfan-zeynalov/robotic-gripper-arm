@@ -29,7 +29,7 @@ A 5-DOF desktop robotic arm with a gripper, built around an STM32, with a magnet
 | Wrist roll | MG90S servo (180°) | Direct |
 
 - **Links:** 30 cm upper arm and 25 cm forearm, printed in PETG. Each is split mid-link with a bolted sleeve joint to fit the print bed.
-- **Base:** emergency stop button and screen on the front.
+- **Base:** emergency stop button and screen on the front; 40 mm 12 V fans inside to cool the stepper drivers.
 - **Gripper:** opens wide enough for a drink can.
 
 ## Features (planned)

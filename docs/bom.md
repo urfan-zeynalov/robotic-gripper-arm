@@ -22,7 +22,7 @@
 | ST-Link V2 | 2 | Programmer / debugger |
 | A4988 stepper driver | 2 | Shoulder and elbow |
 | TMC2209 stepper driver | 2 | Ordered, not yet arrived | Quieter, UART; possible A4988 upgrade |
-| 4010 fan, 12 V | 4 | Ordered, not yet arrived | Driver cooling |
+| 4010 fan, 12 V | 4 | Ordered, not yet arrived | Inside the base, cooling the stepper drivers |
 | PCA9685 servo driver | 1 | Optional |
 | XL4016 buck converter | 3 | One set to 6 V for the servo rail |
 | 12 V 5 A adapter | 1 | Main supply |
